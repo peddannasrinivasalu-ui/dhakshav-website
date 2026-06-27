@@ -58,7 +58,9 @@
   if (form) {
     var rules = {
       fullName:     { required: true,  minLength: 2, label: 'Full name' },
-      phone:        { required: true,  pattern: /^[+\d][\d\s\-().]{7,19}$/, label: 'Phone number' },
+      /* Accepts formats: +91 98765 43210, 09876543210, +1-800-555-0100, etc.
+         Strips all spaces/dashes/dots/parens then checks 7-15 digits (E.164 range). */
+      phone:        { required: true,  pattern: /^[+]?[()\s\-.\d]{7,20}$/, digitsMin: 7, digitsMax: 15, label: 'Phone number' },
       email:        { required: false, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, label: 'Email address' },
       propertyType: { required: true,  label: 'Property interest' }
     };
@@ -101,6 +103,18 @@
       if (value && rule.pattern && !rule.pattern.test(value)) {
         showError(fieldId, 'Please enter a valid ' + rule.label.toLowerCase() + '.');
         return false;
+      }
+      /* Additional check: count only digit characters for phone number validation */
+      if (value && (rule.digitsMin || rule.digitsMax)) {
+        var digits = value.replace(/\D/g, '').length;
+        if (rule.digitsMin && digits < rule.digitsMin) {
+          showError(fieldId, 'Please enter a valid ' + rule.label.toLowerCase() + '.');
+          return false;
+        }
+        if (rule.digitsMax && digits > rule.digitsMax) {
+          showError(fieldId, 'Please enter a valid ' + rule.label.toLowerCase() + '.');
+          return false;
+        }
       }
       clearError(fieldId);
       return true;
